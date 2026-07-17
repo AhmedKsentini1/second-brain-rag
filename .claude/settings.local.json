@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C \"D:/CLAUDE prjcts/second-brain-rag\" status)",
+      "Bash(git --version)",
+      "Bash(gh --version)",
+      "Bash(gh auth *)",
+      "Bash(py --version)",
+      "Bash(where python *)"
+    ]
+  }
+}
