@@ -49,7 +49,7 @@ python ingest.py
 ## Status
 
 - [x] Phase 0 — Setup: models pulled, Qdrant + n8n running, export requested
-- [ ] Phase 1 — Ingest: chunks in Qdrant with title/date metadata
+- [x] Phase 1 — Ingest: chunks in Qdrant with title/date metadata (958 points)
 - [ ] Phase 2 — Query flow: cited answers, honest "no record" on impossible questions
 - [ ] Phase 3 — Agent: memory, date-filter tool, 5-question test set
 - [ ] Phase 4 — Ship: demo + writeup
