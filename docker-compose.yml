@@ -1,7 +1,7 @@
 services:
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: qdrant
+    container_name: qdrant-secondbrain
     ports:
       - "6333:6333"
       - "6334:6334"
@@ -13,10 +13,15 @@ services:
     image: n8nio/n8n:latest
     container_name: n8n-secondbrain
     ports:
-      - "5678:5678"
+      # 5678 is taken by the aiwp_n8n container from an unrelated project.
+      - "5679:5678"
     environment:
       - N8N_SECURE_COOKIE=false
       - GENERIC_TIMEZONE=Africa/Tunis
+      # n8n builds absolute URLs (chat pages, webhook URLs) from its own
+      # host/port, which is 5678 inside the container. Without this it hands
+      # the browser http://localhost:5678 — the OTHER project's n8n.
+      - WEBHOOK_URL=http://localhost:5679/
     volumes:
       - ./n8n_data:/home/node/.n8n
     extra_hosts:

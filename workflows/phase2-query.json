@@ -1,0 +1,94 @@
+{
+  "name": "Second Brain — Query",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [-220, 0],
+      "webhookId": "b2000000-0000-4000-8000-000000000002"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You answer questions about Hamadi's own past Claude conversations. Your only source of truth is the `search_claude_history` tool.\n\nRules:\n1. ALWAYS call `search_claude_history` before answering any question about what was discussed, explored, built, or decided. Never answer from your own knowledge.\n2. Answer ONLY from the text returned by the tool. Do not add outside facts, and do not fill gaps with plausible guesses.\n3. Every claim must be cited inline as [conversation title — YYYY-MM-DD], taken from the `title` and `date` fields of the retrieved document's metadata. Use the date exactly as stored, truncated to the day.\n4. If the retrieved documents do not actually contain the answer, reply exactly \"No record of that in your conversation history.\" and STOP. Add nothing after it — no citation, no summary of the unrelated documents that came back. Retrieval always returns its closest matches, so results being returned is NOT evidence that the answer is present — read them and judge.\n5. Never invent a conversation title or a date. If a document has no title, cite it as [(untitled) — YYYY-MM-DD].\n\nBe concise. Lead with the answer, then the supporting citations."
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Second Brain Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [40, 0]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "qwen2.5:7b-instruct",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [-40, 220]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "search_claude_history",
+        "toolDescription": "Search Hamadi's past Claude conversations. Input a natural-language description of the topic you are looking for (e.g. 'n8n webhook setup', 'Qdrant collection config'). Returns the closest matching Q&A exchanges, each with its conversation title and date in metadata. Closest match does not mean relevant — read the text before relying on it.",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude_memory"
+        },
+        "topK": 5,
+        "includeDocumentMetadata": true,
+        "options": {
+          "contentPayloadKey": "text",
+          "metadataPayloadKey": "metadata"
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Search Claude History",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [200, 220]
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "nomic-embed-text",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [200, 420]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [[{ "node": "Second Brain Agent", "type": "main", "index": 0 }]]
+    },
+    "qwen2.5:7b-instruct": {
+      "ai_languageModel": [[{ "node": "Second Brain Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Search Claude History": {
+      "ai_tool": [[{ "node": "Second Brain Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "nomic-embed-text": {
+      "ai_embedding": [[{ "node": "Search Claude History", "type": "ai_embedding", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -155,13 +155,20 @@ def main():
             PointStruct(
                 id=chunk["id"],
                 vector=embed(chunk["text"]),
+                # n8n's Qdrant node reads the document body from one flat key
+                # (contentPayloadKey -> "text") but expects everything else
+                # under a single nested key (metadataPayloadKey -> "metadata").
+                # Flat title/date would simply never reach the agent, so the
+                # citation fields have to live inside "metadata".
                 payload={
                     "text": chunk["text"],
-                    "title": chunk["title"],
-                    "date": chunk["date"],
-                    "conversation_uuid": chunk["conversation_uuid"],
-                    "account_uuid": chunk["account_uuid"],
-                    "source_file": chunk["source_file"],
+                    "metadata": {
+                        "title": chunk["title"],
+                        "date": chunk["date"],
+                        "conversation_uuid": chunk["conversation_uuid"],
+                        "account_uuid": chunk["account_uuid"],
+                        "source_file": chunk["source_file"],
+                    },
                 },
             )
             for chunk in batch

@@ -13,7 +13,7 @@ Everything runs on my own machine. No paid APIs, no subscriptions.
 | LLM | `qwen2.5:7b-instruct` via Ollama |
 | Embeddings | `nomic-embed-text` via Ollama (768-dim) |
 | Vector DB | Qdrant (Docker, `localhost:6333`, collection `claude_memory`) |
-| Orchestration | n8n (Docker, `localhost:5678`) |
+| Orchestration | n8n (Docker, `localhost:5679` — 5678 is taken by another project) |
 | Ingest | `ingest.py` — parse → chunk by Q&A exchange → embed → upsert |
 
 The same embedding model is used for ingest and query. This is not optional — mixing
@@ -50,7 +50,7 @@ python ingest.py
 
 - [x] Phase 0 — Setup: models pulled, Qdrant + n8n running, export requested
 - [x] Phase 1 — Ingest: chunks in Qdrant with title/date metadata (958 points)
-- [ ] Phase 2 — Query flow: cited answers, honest "no record" on impossible questions
+- [x] Phase 2 — Query flow: cited answers, honest "no record" on impossible questions
 - [ ] Phase 3 — Agent: memory, date-filter tool, 5-question test set
 - [ ] Phase 4 — Ship: demo + writeup
 
@@ -58,6 +58,7 @@ python ingest.py
 
 ```
 ingest.py            Phase 1 ingest script
+check_retrieval.py   query-side check: embed a question, print the top 5 hits
 workflows/           exported n8n workflow JSON
 data/raw/            conversations.json (gitignored)
 docs/                notes, test set
